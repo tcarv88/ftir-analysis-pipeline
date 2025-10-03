@@ -1,88 +1,43 @@
 # FTIR Analysis Pipeline
 
-A reproducible pipeline to preprocess and analyze FTIR spectra in batches (e.g., Excel/CSV sheets of multiple samples).  
-Includes optional **Asymmetric Least Squares (AsLS)** baseline correction, Savitzky–Golay smoothing, normalization, and export of **long/wide** tables and plots.
+[![CI](https://github.com/tcarv88/ftir-analysis-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/tcarv88/ftir-analysis-pipeline/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+A reproducible pipeline to preprocess and analyze **FTIR spectra** in batches (Excel/CSV).  
+Includes optional **Asymmetric Least Squares (AsLS) baseline correction**, **Savitzky–Golay smoothing**, normalization, regridding, and spectral **band analysis**.
+
+---
 
 ## Features
-- Batch import from Excel/CSV (multiple sheets supported)
+
+- Batch import from Excel/CSV (multiple files or sheets)
+- Column pairing detection (auto, first, odd-even, manual)
 - AsLS baseline correction (configurable `lam`, `p`, `niter`)
-- Savitzky–Golay smoothing (`window_length`, `polyorder`)
-- Min–max or vector normalization
+- Savitzky–Golay smoothing (`window`, `polyorder`)
+- Normalization options:
+  - none
+  - max1
+  - vector
+  - area1
+  - minmax
 - Export:
   - Long-format table (tidy)
   - Wide-format table (samples as columns)
-- Optional PNG plots for quick QC
-- CLI usage and Python API
-- Tested on Python 3.10+
+- Band integration:
+  - By predefined windows or peak maxima with adaptive limits
+  - Relative percentages (basis: total spectrum or band sum)
+- CLI tool (`ftir-pipeline`) and Python API (`run_pipeline`)
 
-> ⚠️ **Plug-in your existing logic**: replace the TODOs in `src/ftir_pipeline/pipeline.py` with the working functions from your current script (e.g., `asls_baseline`, preprocessing, pivot/exports). The CLI is already wired and will pass flags/paths to your functions.
+---
 
-## Installation
+## Quickstart
+
+This repository includes a small synthetic FTIR dataset (`examples/data/demo.xlsx`) so you can test the pipeline immediately.
+
+### 1. Install
+Clone the repo and install in editable mode:
 
 ```bash
-# (recommended) in a virtual environment
+git clone https://github.com/tcarv88/ftir-analysis-pipeline.git
+cd ftir-analysis-pipeline
 pip install -e .
-```
-
-Or directly from a local wheel after building.
-
-## Command-line usage
-
-```bash
-ftir-pipeline   --input examples/data/demo.xlsx   --sheet A-norm   --x-col wavenumber_cm-1   --y-col absorbance   --baseline asls --lam 1e5 --p 0.01 --niter 10   --smooth --window 11 --polyorder 2   --norm vector   --outdir outputs
-```
-
-### Key options
-- `--baseline [none|asls]` (default: `none`)
-- `--lam` (AsLS smoothness), `--p` (asymmetry), `--niter`
-- `--smooth` + `--window` and `--polyorder`
-- `--norm [none|minmax|vector]`
-- `--sheet` if reading from Excel with multiple sheets
-- `--x-col`, `--y-col` for column names
-- `--outdir` where CSVs/PNGs are saved
-
-## Python API
-
-```python
-from ftir_pipeline.pipeline import run_pipeline
-
-run_pipeline(
-    input_path="examples/data/demo.xlsx",
-    sheet="A-norm",
-    x_col="wavenumber_cm-1",
-    y_col="absorbance",
-    outdir="outputs",
-    baseline="asls",
-    lam=1e5, p=0.01, niter=10,
-    smooth=True, window=11, polyorder=2,
-    norm="vector",
-    make_plots=True,
-)
-```
-
-## Repository structure
-```
-ftir-analysis-pipeline/
-├─ src/ftir_pipeline/
-│  ├─ __init__.py
-│  ├─ pipeline.py        # <— put your actual processing code here
-│  └─ cli.py             # argparse CLI that calls the pipeline
-├─ examples/data/demo.xlsx
-├─ tests/test_import.py
-├─ .github/workflows/ci.yml
-├─ .gitignore
-├─ LICENSE
-├─ pyproject.toml
-├─ requirements.txt
-├─ CITATION.cff
-└─ README.md
-```
-
-## Contributing
-PRs and issues welcome. Please include a minimal dataset to reproduce bugs.
-
-## License
-[MIT](LICENSE)
-
-## Citation
-If you use this in academic work, please cite using the `CITATION.cff` file.
