@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ftir-analysis-pipeline"
+version = "0.1.0"
+description = "Batch FTIR preprocessing pipeline with AsLS baseline, smoothing, and tidy/wide exports."
+authors = [{name = "Tiago Carvalho"}
+]
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "scipy>=1.11",
+    "matplotlib>=3.8",
+    "openpyxl>=3.1"
+]
+
+[project.scripts]
+ftir-pipeline = "ftir_pipeline.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
